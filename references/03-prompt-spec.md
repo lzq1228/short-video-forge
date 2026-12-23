@@ -46,7 +46,7 @@
 - **C-1 生效注**：以下官方分档取代 2026-12-19「>30s 优先多场景一次请求」口径；**>30s 用 20–30s 开头 + 8–10s 延伸**（quick-cut 多镜一次请求仅用于短快剪）。
 - **分段（官方 prompting guide §9）**：≤约 12s 一 take；约 13–29s 无对白可一镜；约 13–29s 有对白一镜后修后半；约 30s 一镜；**>30s：20–30s 开头 + 8–10s 官方延伸**。**Quick-cut 多镜头**可一条请求内多镜：约 1.5s/镜、建议 ≤16 镜；更密更长分请求。官方说约 10s 是质量/遵循度甜点；长单镜对详细脚本会漏拍/加切点/重排。手动硬拆只留四种理由（单镜重抽/配音先行/拼接验收不过/参考视频超 30 秒）；**官方 `previous_video` 延伸不算手动拆段**。
 - **衔接**：同场连续用 **`previous_video` 官方延伸** + 每段重附脸部/角色参考；**不要拿上一段尾帧当 `@Image` 图片参考**。切场：要带角色/声音上下文 → 延伸开头写 `Hard cut to …`；要干净新场 → 新请求 + 新场景/角色参考。`@VideoN` 只指 `reference_videos`；`previous_video` 提示词里叫「the previous video」。输出只有新片段，后期自己拼。
-- **参考图职责**（每维一个胜出资产）：`@Image1` 脸部唯一权威；`@Image2` 无头全身只管身材/服装；`@Video1` 只给动作/节奏/构图（或 previs 的机位/走位/时机）；`@ImageN` 地点/道具按用途点名。每个输入必须被 `Name from @ImageN` 点名并说明用途；**图片压过矛盾文字**、**冲突关键帧可覆盖角色 sheet**（官方）→ 冲突先修图，不要用文字调和；不要把一个未说明多脸拼图当唯一身份。
+- **参考图职责**：`@Image1` 多角度定妆表整图（身份+身材+服装，不拆）；`@Video1` 只给动作/节奏/构图；`@ImageN` 地点/道具按用途点名。每个输入被 `Name from @ImageN` 点名说明用途；图片压过矛盾文字，服装冲突先改定妆表，不要用文字调和。
 - **三期（已核官方）**：
   - **10 秒**是质量/遵循度参考；**约 20 秒或更长的单镜可能自添跳切**：要一镜到底就在提示词写 `one continuous shot, no cuts`，并查片；多拍点脚本建议按官方分档或缩短。
   - **不堆负面/不写后期备注**：官方 `Naming an unwanted item can make it appear`；只写看得见/听得见的；不要写 `add a title card later`/`narration goes here`；无对话也要人张嘴？写 `no speech`；无配乐写 `no music`（可能被忽略，关键时后期换音轨）。
@@ -60,28 +60,28 @@
 ## 四、人脸与人物参考（有参考图时；二期改写，已生效）
 
 - **只指认不描写**：写了「NAME from `@Image1`」就不要再描述眼型/鼻型/脸型/肤色/骨相/气质的文字。统一写「`@Image1` is the only face reference; same face throughout; do not copy any face from `@Video1`」。理由：官方「图片压过矛盾文字」+ 本机翻车 #3「补骨相/妆容文字后更不像」。
-- **唯一身份权威**：一张脸部近景 `@Image1`；无头全身 `@Image2` 只作身材/服装/鞋，不提供脸；**不要**拿整张多脸定妆图直接喂视频（#1/#6 失败）。做法：可以用多角度 character sheet 做 canon 生产（先选优），但喂视频时拆出唯一脸部近景。官方也推荐多角度 sheet + 清晰脸部特写；但官方警告灰底 sheet 不要和 layout 图并置。
-- **角色声明必写**：`Name from @Image1` + `@Image1 是唯一脸部参考` + `严禁复制 @Video1 / 其他参考图中人物的脸与脸型`。`@Video1` 只作动作/节奏/构图（若它有人）。
+- **定妆表整图喂（2026-12-23 定）**：多角度 character sheet 整张作 `@Image1`。拆脸+无头全身为旧模型方法，已废止（#1/#6 为 Video 2 前失败，不作现行标准）。
+- **角色声明必写**：`Name from @Image1` + `@Image1 是人物定妆表，同一人同一张脸`；复刻时加 `严禁复制 @Video1 中人物的脸`。
 - **三期修订：不再默认「锁脸词三处重复」与固定负面词清单**。官方（2026-12-21 核对）：`Naming an unwanted item can make it appear`；`preserve 100%` 堆叠会被忽略；图片压过文字。新写法：
   - 一次 `Name from @ImageN` + `@ImageN is the only face reference` + **至多一句正面连续性**（如 `same face throughout`）；
   - 不写「换脸/五官漂移/幼态/肤色提亮/妆容加重/美颜滤镜/脸型变化…」等长负面身份清单；不做三处复述；
   - 原三处锁脸文本/长负面词表只作**历史对照/可选单变量实验**，不进新模板；
-  - **unique face role 最多 1 个 + 拆两张/角色表待 E1/E2/E2b** 仍有效；
+  - **定妆表整图喂**（2026-12-23 定，拆两张废止）；
   - 如脸部真的漂，先用换图/换镜头/重抽（最多 2 次），不靠加字。
 - **官方数量提示**：参考图/角色 sheet/keyframe 都计入 20 图；官方建议约 ≤10 个不同主体参考；3 人以上逐人核对；约 >12 人脸/配饰更易变，15+ 可能少/重人；整组镜头保留，不靠拆小镜头修身份；大 cast 用 checked keyframe（明确站位/动作）。
-- **官方「character identity」口径**：references keep a character consistent, **but not always exactly**；跨段每段重附；声音也会变。**拆两张只提高概率、不保证**；本地拆两张尚无成功成片（翻车 #8）；须先做 E1/E2。
+- **官方「character identity」口径**：references keep a character consistent, **but not always exactly**；跨段每段重附；声音也会变。整图喂为现行标准，效果以实测验收记录，不承诺锁脸。
 - **纯微距/无人片**：`face_lock: "n/a"`；**不再默认贴通用负面长清单**——「无多余主体/无文字/无变形」等放 QA 检查表；画面只用正面可见事实描述（如「画面只有一颗天麻与一只陶碗」）。
 - **手入镜**：手单独建卡（`PROP-xx` 或 `CHAR-xx-HAND`）；写「只拍手，不入脸、不入身体」；把「手指数/形态」放验收检查，不靠负面词。
 - **声音（三期补官方原句）**：参考音约 10–12s；**删音色形容词**；说话人+声音标签+精确台词绑同一句；每句只出现一次；**无人声写 `no speech`、无配乐写 `no music`**；`no music` 偶尔失效 → 关键时后期替换音轨；画外旁白镜**不要写 no speech**；换说话人先剥离上段音轨。详见 `references/14-deai-realism.md` §6。
 - **API 语法 vs 应用内**：`previous_video`/`@ImageN`/`@VideoN` 是 API 字段/标签语法；应用内没有时按能力等价映射为「官方延伸」按钮 + 「上传参考图/参考视频」入口并写明用途/名字。不要把 API 字段名当作应用里存在的按钮。
-- **多角度角色表**：官方推荐多角度 character sheet（可在脸部重要且清晰时加脸部特写）；本机 #1/#6 是「整张多脸图未声明唯一脸」失败，不等于角色表一律死刑。保留 `E2b` 对照实验：同一 `@Video1` 下比较「唯一脸部近景」vs「带清晰脸部特写的多角度角色表（按官方用法命名角色/用途）」；未验证前不写死谁输谁赢。
+- **多角度角色表**：官方推荐，整图喂（2026-12-23 用户定），拆法废止。
 - **更多**：见 `references/12-face-consistency.md`（分层根因、权威矩阵、验收）。
 
 ## 五、图像提示词字段
 
 `asset_id, kind(CHAR/LOC/PROP/COLOR/STORYBOARD), name, used_for, refs, prompt{subject, composition, scale, style{10项}, leaving_space, negative[]（可选，默认空；三期拟改）, fixed_negative[]（废弃）}, tool_checks, fact_notes`
 
-- 角色卡必须拆 `FACE` 与 `BODY` 两张卡（两张独立的图）；禁止把脸部与全身混在同一个「定妆参考」里当唯一脸。
+- 角色卡为一张多角度定妆表（脸部特写+正/侧/背全身同图），整图喂入，不拆卡。
 - 每张图写清「左右中、最近物、前景/中景/背景各有什么、主体占画面比例、留白在哪」。
 - 图片里禁止生成任何中文/英文文字、商标、水印；题字与 Logo 后期合成。
 
@@ -98,3 +98,12 @@
 > **三期拟改校验（尚未写入代码，待李批）**：`negative` 从必填改为可选/默认 `[]`；提示词渲染默认不输出长负面词块；`fixed_negative` 废弃（保留兼容读）；新增 `speech_mode`/`music_mode`（none/dialogue/voiceover/ambient）与 `cost_plan`/`cost_actual`/`keep_rate` 字段（属工程/验收）；官方原句检查（≥20s 一镜是否写 `one continuous shot, no cuts`）作为建议 warn；`role` 可增 `expression`。详见 `phase3-去AI味修订/03-修订diff建议.md`。
 
 `engineer/validate.py` 还会检查「same source」：`.md` 渲染稿与 `.json` 源一致（hash 比对），防止两份文案打架。
+
+
+## 八、2026-12-22 批准：提示词密度 / 对账 / 首帧门（摘要，细节见 `15-prompt-density.md`）
+
+- **不设跨路线字数军令状**：结构（风格 10 项 + 五件套 + 0.1 秒）+ 因果链 + 原始要求对账为硬门；字数/节拍/锚点做密度报告（写实真人 10 秒段 `<800 字/10s` 红灯、`800–1,199` 黄灯，微距不套字数）。`14` 的「4–7 秒一段」是表演节拍，不是密度上限。
+- 每个新项目必须有 `ledger/requirements-matrix.json`（`discipline_version>=2` 必填）：原始要求逐字 `source_quote`；每条 `quote/must/status/mapped_to/evidence`；`must` 项被删/改必须有用户原话批准，否则 `REJECTED_REQUIREMENT_DROPPED`。
+- 原始要求含「美女/帅气/好看/颜值/漂亮」→ 必须有 must 项并填 `beauty_anchor`；去 AI 味不等于去美女。
+- 视频任务必须有 `first_frame_asset_id` + `first_frame_approved` + `gate_refs` 含 G3；未批真实生成 → `REJECTED_FIRST_FRAME_MISSING`；跳关须李原话豁免字段。
+- 只有 `python task_io.py dispatch-ready <task.json> --project <dir>` 返回 ready 才能派单；`render_prompt.py --project` 写 `ledger/density-report.json`。

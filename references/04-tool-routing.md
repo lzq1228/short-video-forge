@@ -16,7 +16,7 @@
 | **guizang-material-illustration** | 解释型配图、带字插图、概念拆解图、图表美化 | 整 PPT/3:4 文字卡片、精确矢量/CAD、纯 Logo、纯动画 | 文章/数据/截图+用途/比例 | 逐图 prompt 计划；错误数字重生成 | `guizang-material-illustration/SKILL.md:3,8-12,18,30-33`；「Let the image model handle visual material… Do not let it infer the data.」`chart-beautify.md:7`；「If any number… is wrong, regenerate」`:179` |
 | **执行 Agent Muse** | 生成图像/视频/音频/剪辑任务 | 未过三关；无任务单；付费未批 | `tasks/*.json` | `receipts/*.json` + 实际文件 | 本次任务单 §5 |
 | **Meta Muse Video 2 官方 prompting guide / API docs（二期内化）** | 所有 Video 2 提示词/参数/参考角色/分段/延伸/编辑/安全错误处理 | 不可跳过；不凭旧博客 | 任务、参考 @ 标签、时长 4–30、720p24 | 官方口径（A级），写入 `references/03/06/07/08`、`12/13` | `dev.meta.ai/docs/skills/muse-video-2-guide.md`；`dev.meta.ai/docs/muse-video.md`（2026-12-20 访问） |
-| **3D previs / 白模（条件）** | 固定空间多机位、多人同框、漫剧场景复杂调度；单镜/单人复刻不需要 | 无固定空间/无多机位/没有 3D 工具 → 不做，诚实说明 | 坐标表、白模/three-box 渲染、top-down 机位表 | `@Video1` previs 视频（≤10s/段）+ 关键帧/参考图 | 原 `<本地工程目录>`；官方 guide §7；`references/13` |
+| **3D previs / 白模（条件）** | 固定空间多机位、多人同框、漫剧场景复杂调度；单镜/单人复刻不需要 | 无固定空间/无多机位/没有 3D 工具 → 不做，诚实说明 | 坐标表、白模/three-box 渲染、top-down 机位表 | `@Video1` previs 视频（≤10s/段）+ 关键帧/参考图 | 原 `（本地路径已删）`；官方 guide §7；`references/13` |
 | **official `previous_video` 延伸** | 同场连续（不拿尾帧当图）、切场需保上下文时开头 `Hard cut to` | 全新场景/全新人物/不想要上下文 → 新请求 | 上一段整段视频 + 每段重附脸部/角色参考 | 新片段（只输出新片段，自己拼） | 官方 API 文档；guide §8；`references/06/07` |
 | **剪映 MCP** | 成片剪辑（可选） | 只审方案；纯 step 未确认 | 片源、时间线、题字稿 | 成片 | 任务单 §4 二期；积分盲扣风险 → 不买积分 |
 | **豆包 / 元宝免费通道** | 执行 Agent通道不可用且只用免费额度 | 任何付费额度、绑卡、开会员 | 手动生成包 | 用户回放文件到约定目录 | 任务单 §5 |

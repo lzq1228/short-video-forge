@@ -1,6 +1,6 @@
 # 08 与执行 Agent的任务单接口协议 v1
 
-## 一、目录约定（建议，已按任务单 §5 落在 `<本地工程目录>`）
+## 一、目录约定（建议，已按任务单 §5 落在 `（本地路径已删）`）
 
 ```
 tasks/                        总控 Agent 写；执行 Agent待取
@@ -125,3 +125,11 @@ dry_run: draft → dry_run_validated → dry_run_receipt(dry_run_accepted) → �
 - 项目 id：小写英文/连字符（`zhenyuan-tianma`）。
 - 资产：`REF-PROP-01__tianma.png`、`REF-LOC-01__forest-floor.png`、`KF-01__soil-hook.png`。
 - 段：`SEG-01`；镜：`SH-01`；任务：`T-<PROJ>-<TYPE>-<NNN>`。
+
+
+## 2026-12-22 派单硬门（批准后生效）
+
+- 执行 Agent只接收 `task_io.py dispatch-ready` 返回 ready 的任务包；不再接收聊天文字当提示词。否则本单不是合法派单。
+- 新项目 `project.json` 要 `discipline_version: 2`，并带 `ledger/requirements-matrix.json`；video 任务带 `first_frame_asset_id`、`first_frame_approved`、G3，且 `requirements_matrix_sha256` 对应当前对账表原文。
+- 跳首帧关：只能 `task.authorization.skip_first_frame_approved_by:"用户"` + `skip_first_frame_quote` + `skip_first_frame_at`；不得口头跳过。
+- 详见 `15-prompt-density.md` §3–§4。

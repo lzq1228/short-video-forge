@@ -51,16 +51,16 @@
 
 ## 六、首尾接续检查（二期改写，已生效）
 
-- 同场：`prev.end_state == next.start_state`（同义词不算）；**用 `previous_video` 官方延伸**，每段重附唯一脸部/角色参考；**不要把上一段尾帧当 `@Image` 图片参考**（官方 A2 §8）。
+- 同场：`prev.end_state == next.start_state`（同义词不算）；**用 `previous_video` 官方延伸**，每段重附定妆表；**不要把上一段尾帧当 `@Image` 图片参考**（官方 A2 §8）。
 - 切场：`transition_out=hard_cut`；**两条路**：① 想带角色/声音/上下文 → 用 `previous_video` 延伸并在开头写 `Hard cut to …`；② 想彻底换人/换世界 → 新请求 + 新场景/角色参考。两条都不用尾帧图。
 - 同体材质变化：参考 `ink-in-motion/references/material.md` 四步——靠近/触发/过半/接走；过半状态优先做成关键帧（如 KF-03）作为控制点，不能用「溶解」代替。
 - **关键帧**：每镜开头可绑一张 `@ImageN`（官方 `Shot N opens on @ImageN`）；prompted 的秒数和状态是**指导不是精确约束**；需要精确落点用 previs/编辑/受控动画。官方说 quick-cut 每镜 ≥3s（previs）/≤16 镜（1.5s/镜 quick-cut）；太短的镜头（<约 1.5s）容易被跳过。
 
 ## 七、二期：参考职责与空间（摘要）
 
-- 每维一个胜出资产：身份 = 唯一脸部近景；动作/机位/时机 = `@Video1`（源参考或 3D previs）；外观/场景 = `@ImageN` 地点参考；当前状态 = 已验收父视频/关键帧；**失败图/尾帧不是权威**。
+- 每维一个胜出资产：身份 = 多角度定妆表整图；动作/机位/时机 = `@Video1`（源参考或 3D previs）；外观/场景 = `@ImageN` 地点参考；当前状态 = 已验收父视频/关键帧；**失败图/尾帧不是权威**。
 - 固定空间多机位：用唯一坐标 + previs/关键帧；不是每个项目都要白模（单人复刻不需要）。详见 `references/13-spatial-blocking.md`。
-- 每个输入要有 `role` 与 `used_for`；多脸拼图不能当唯一身份；灰底角色卡不要和 layout 图并置；冲突图先修。
+- 每个输入要有 `role` 与 `used_for`；灰底角色卡不要和 layout 图并置；冲突图先修。
 - 多人同框：明确每个人位置/动作；3 人以上逐人核对；大 cast 用 checked keyframe；不要靠拆小镜头修身份。
 - **API vs 应用内**：`previous_video`/`@ImageN` 是 API 语法；应用内按「官方延伸」入口 + 上传参考图（写明名字/用途）映射，不把字段名当按钮。见 `03-prompt-spec.md` §三。
 

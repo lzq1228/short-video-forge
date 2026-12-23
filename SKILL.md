@@ -9,8 +9,8 @@ description: "AI 短片总控产线（Short Video Forge / 短片工坊）。用�
 
 > **二期修订版（经用户 2026-12-20 19:24 原话「批准合并二期修订到新技能」批准，已合并进本技能）。** 主要变化：补 Meta Muse Video 2 官方口径（A 级）；锁脸改为「唯一身份权威」；同场连续改用 `previous_video` 官方延伸、不再把尾帧当图片首帧；空间锁定改用 3D previs/关键帧按需；新增用户授权闸门。**C-1 已生效：自本版起按官方分档，>30s 用 20–30s 开头 + 8–10s 延伸，取代 2026-12-19「>30s 优先多场景一次请求」口径。** 详见 `phase2-审查/04-short-video-forge修订diff建议.md`。
 >
-> 这是视频 / 漫剧 / 微距 / 文旅短片的**唯一总控入口**。旧技能不删除，但路由降为「参考资料」，退役清单见 `references/09-legacy-disposition.md`，等用户批准后在 总控 Agent 侧移除旧触发。
-> 权威工程目录：`<本地工程目录>`。本文件是流程宪法；字段级规范在 `references/`，可复制骨架在 `templates/`。
+> 这是视频 / 漫剧 / 微距 / 文旅短片的**唯一总控入口**。旧技能不删除，但路由降为「参考资料」，退役清单见 `references/09-legacy-disposition.md`，等用户批准后在 DSH 侧移除旧触发。
+> 权威工程目录：`（本地路径已删）`。本文件是流程宪法；字段级规范在 `references/`，可复制骨架在 `templates/`。
 > 二期新增参考：`references/12-face-consistency.md`（身份权威/锁脸分层）、`references/13-spatial-blocking.md`（空间锁定分场景）、`references/02-外部方法与官方口径对照.md` 见 `phase2-审查/02`。
 >
 > **三期去 AI 味修订版（2026-12-21 已合并，现行生效）。** 新增 `references/14-deai-realism.md`（官方 7 条核对、写实/微距/漫剧三路线造瑕疵、风格 10 项去塑料词、微表情、no speech/no music、升频字幕顺序、成本留片率）。核心：**负面词长清单移出默认提示词；三处锁脸词不再默认；10 项风格保留但去塑料词；微距是否加旧/磨损待李拍板。**
@@ -99,12 +99,13 @@ description: "AI 短片总控产线（Short Video Forge / 短片工坊）。用�
 - **Video 2 参数**：单段 4–30 秒；720p（唯一值）；24fps；原生同步音频；参考上限 20 图 / 5 视频 / 5 音频（input video 每段 4–30s，合计≤30s，必须 24fps、匹配输出尺寸、无旋转）。
 - **分段规则（二期按官方 A2 §9，已按用户 2026-12-20 19:24 批准生效；**取代 2026-12-19「>30s 优先多场景一次请求」口径**）**：≤12s 一 take；约 13–29s 无对白可一镜；约 13–29s 有对白一镜后修后半；约 30s 一镜；**>30s 用 20–30s 开头 + 8–10s 官方延伸**。**Quick-cut 多镜头**可一条请求内多镜：约 1.5s/镜、建议 ≤16 镜；更密/更长的分多请求。官方说约 10s 是质量与遵循度甜点；长单镜对多拍点脚本会漏拍/加切点/重排。手动硬拆仍只留四种理由（单镜重抽/配音先行/拼接验收不过/参考视频超 30 秒）；**官方 `previous_video` 延伸不算手动拆段**。
 - **衔接规则（二期改写，已生效）**：同场连续用 **`previous_video` 官方延伸**，每段重附脸部/角色参考；**不要把上一段尾帧当 `@Image` 图片参考**（官方：a last frame carries one still picture；延伸到的是整段上下文）。切场：想带角色/声音上下文 → 延伸开头写 `Hard cut to …`；想完全干净换景/换人 → 新请求 + 新场景/角色参考。`@Video` 标签只给 `reference_videos`，`previous_video` 在提示词里叫「the previous video」。输出只有新片段，后期自己拼。
-- **有参考图时人物只指认不描写**：角色用 `Name from @ImageN` 声明，写明「`@ImageN` 是唯一脸部参考」「严禁复制参考视频/其他参考图中人物的脸」。**唯一身份权威=一张脸部近景**；无头全身只管身材服装；不要用带多张脸的整张定妆图直接当视频身份；不要把灰底角色卡与 layout 图并置（官方说会削弱身份）。**三期修订：不再默认「三处锁脸词重复」与固定负面词长清单**（官方：图片压过矛盾文字；负面命名可能反召唤）；只需一次清楚的角色指认 + 至多一句正面连续性（如 `same face throughout`）+ 正向描述；旧三处写法留作历史/实验，不写入新模板。**拆开只提高概率、不保证锁脸**；拆两张本地尚无成功成片（翻车 #8），须 E1/E2 先验。
+- **有参考图时人物只指认不描写，定妆表整图喂、不拆（2026-12-23 用户定）**：多角度定妆表/角色卡整张作 `@Image1` 喂入（官方推荐 character sheet；RINO 三十二宫格、人物视觉数据库教学均为整图/整套喂）。拆脸部近景+无头全身是旧模型时代方法，**废止，不再当标准**，跟 总控 Agent 说时也不许拿旧方法压新方法。角色用 `Name from @ImageN` 声明，复刻时写明严禁复制参考视频中人物的脸。定妆表里的服装即视频服装，换装先改定妆表再喂。不再默认「三处锁脸词重复」与固定负面词长清单；一次清楚指认 + 至多一句 `same face throughout`。
 - **参考图数量**：官方建议约 ≤10 个不同主体参考；3 人以上逐人核对；约 >12 人脸/配饰更易变、15+ 可能少人/重复；不要把人群拆小镜头当身份修复；大 cast 用 checked keyframe（明确站位和动作）。
 - **API 语法 vs 应用内生成**：`previous_video`、`@ImageN/@VideoN/@AudioN` 是 Meta Model API 的字段/标签语法。应用内（Muse 网页/账号池「官方延伸 / 参考图上传」入口）没有这些字段时，做**能力等价映射**：官方「延伸」= `previous_video`；逐张上传参考图并写明用途 = `@ImageN` 命名；上传参考视频选动作/镜头 = `@VideoN`；**不要把映射写成「应用里也有 previous_video 字段」**。接口文档/任务单可写 API 语法；给用户的应用内操作说明必须写应用入口名（如「点官方延伸 / 上传参考图」）。
 - **无人物/纯微距**：不编造「人物描写」。**三期：负面词不再默认必填、不渲染长负面清单**——把「不要乱入人脸/文字/变形」等放 QA 检查表；提示词只写正面可见事实（如「画面只有这颗天麻与陶碗」）。若画面出现手，按道具卡管理并写明「只拍手不入脸」。
 - **声音二选一**：A 原生音频 + 参考音频锁声；B 配音先行（先定配音情绪/语速→按时长写视频提示词定嘴型）。开工选定写进 `project.json.sound_route`，不混用。语言/口音只有当次明确要求才执行，无默认口音。每段只一个人说话。
 - **文本由后期合成**：视频/图像模型不拼字。提示词里写「画面中不出现任何文字；题字后期合成为准」，同时给留白区与文字稿（文字稿归 `ledger/onscreen_text.md`）。
+- **提示词密度 / 对账 / 首帧门（2026-12-22 批准，详见 `references/15-prompt-density.md`）**：结构 10 项+五件套+0.1 秒硬门；因果链（支撑/重心、视线先行、惯性/回弹）按适用性必填；不设跨路线字数军令状，写实真人 10 秒渲染全文 `<800字/10s` 红灯、`800–1,199` 黄灯；`requirements_matrix` 逐条对原话、must 项静默删=失败；`beauty_anchor` 必填；video 必须有已批首帧/G3；只有 `task_io.py dispatch-ready` 通过才能派给并行账号。**摘要不能当生成提示词。**
 - **去 AI 味 / 真实感（三期，详见 `references/14-deai-realism.md`）**：
   - 官方优先：10s 甜点是质量/遵循度参考；>20s 的单镜若要不断开写 `one continuous shot, no cuts` 并查片（官方：长镜可能自添跳切）。
   - 写实真人/UGC/伪纪录：可选吸收「主动造瑕疵」——具体的光学/皮肤/旧衣/环境/声场/微表情；不写 8K/电影级光效/无瑕皮肤/美颜；不写「湿透」到全环境（局部化，如 jacket damp, face/hands dry）。
@@ -151,15 +152,15 @@ description: "AI 短片总控产线（Short Video Forge / 短片工坊）。用�
 
 ## 11. 给执行 Agent的接口（摘要）
 
-- 目录：`<本地工程目录>`（待办）→ 执行 Agent读 → `receipts\` 回写。
+- 目录：`（本地路径已删）`（待办）→ 执行 Agent读 → `receipts\` 回写。
 - 一单一文件：`<project>__<type>__<id>__v<NN>.json`；类型 `image | video | edit | audio`。
 - 必填：`task_id, project_id, type, priority, prompt, prompt_sha256, params, refs, acceptance, needs_confirmation, auto, gate_refs, created_at, callback`。
 - 执行 Agent回执：`status, executed, artifacts, attempts, failures, metrics, prompt_sha256, completed_at`。
-- `engineering/task_io.py` 做校验/回执闭环；dry-run 用 `dryrun/mock_executor.py` 模拟，不触网、不出片。详见 `references/08-executor-interface.md`。
+- `engineering/task_io.py` 做校验/回执闭环；dry-run 用 `dryrun/mock_xiaomu.py` 模拟，不触网、不出片。详见 `references/08-executor-interface.md`。
 
 ## 12. 旧技能与本技能的关系
 
-旧技能全部降级为参考资料；退役/合并/保留清单、逐条原文依据见 `references/09-legacy-disposition.md` 与 `<本地工程目录>`。在旧技能被批准退役前：**同一请求只允许一个总控入口**，命中本技能就不再叠加触发旧技能；旧技能的生成通道（Renoise/HappyWan/可灵等）一律不用。
+旧技能全部降级为参考资料；退役/合并/保留清单、逐条原文依据见 `references/09-legacy-disposition.md` 与 `（本地路径已删）`。在旧技能被批准退役前：**同一请求只允许一个总控入口**，命中本技能就不再叠加触发旧技能；旧技能的生成通道（Renoise/HappyWan/可灵等）一律不用。
 
 ## 13. 模板索引
 
@@ -168,4 +169,5 @@ description: "AI 短片总控产线（Short Video Forge / 短片工坊）。用�
 - 项目模板：`templates/project/`（与 `engineering/new_project.py` 同步）
 - 评分表：`engineering/rubrics/design_rubric.json`
 - 校验：`engineering/validate.py`、`design_score.py`、`copy_lint.py`、`task_io.py`
-- 三期去 AI 味：`references/14-deai-realism.md`（官方 7 条核对/三路线造瑕疵/10 项去塑料词/微表情/no speech·no music/升频字幕顺序/成本留片率）
+- 三期去 AI 味：`references/14-deai-realism.md`
+- 2026-12-22 提示词密度/对账/首帧门：`references/15-prompt-density.md`（官方 7 条核对/三路线造瑕疵/10 项去塑料词/微表情/no speech·no music/升频字幕顺序/成本留片率）
