@@ -10,8 +10,25 @@
 - **已有工程。** 以该工程的实际渲染结果作为送审全文，按原工程要求使用 `render_full_prompt_text`、`validate_project`、`validate_task`、`ledger/density-report.json` 与 `requirements_matrix_sha256`。同一版本不并行维护另一份可编辑提示词。若独立草稿与工程输出不同，先给出差异，回到源文件改正并核受影响的批准，不能临发时再压缩。
 - **已接入 task_io 的工程派单。** 沿用原工程唯一入口 `task_io.py dispatch-ready <task.json> --project <dir>`，须实际返回 ready。先按 [01](01-roles-and-gates.md) 核本次授权、预算及各关。默认 `dry_run=true, needs_confirmation=true, auto=false`。只有获准执行才可按原工程切换。缺少必需入口或权限时交已完成文本和具体缺口，不用聊天转发或本包工具绕过。本包不设新的派单途径。
 
+## 接手人要比对实际输入
+
+给助手的版本名、工具说明、验收条款不进模型正文。交接时分开移交原始版本源、该版生成正文、附件清单和授权范围。正文已写全但图未绑定时仍为候选。实际图到齐后按真实顺序更新源与指认，重新渲染，复核改动涉及的批准。使用已定版时直接取对应原文，不能拿工作说明、摘要或上次输入框替代。
+
+先按 [15](15-prompt-density.md) 校正文。提交前由实际执行者从输入框、待发请求或已选文件列表独立取回内容，对照下列三项。交接时若换人、换入口或重试，先核前次任务状态、版本、权限与剩余额度，再比新输入。执行端无法回读时说明证据到哪一步，按原项目决定能否继续，不用同一份文件自比。
+
 ## 提交前后各留一份依据
 
 1. 沿用项目的 `tasks/`、`receipts/` 和原有 schema。生成前向用户报实际使用的技能、版本、原片秒数、分段或备选版本、变速和声音处理。指认表按名字绑定完整文件名、顺序和用途。首帧审看记录与实际输入按 [12](12-face-consistency.md) 分开。原工程 `first_frame_asset_id`、`first_frame_approved`、`gate_refs` 和原有例外字段照实核对，不能因未上传首帧就虚报免审。原系统若允许首帧豁免，仍查 `skip_first_frame_approved_by`、`skip_first_frame_quote`、`skip_first_frame_at` 的用户原件与范围。
 2. 对同一镜保留最小可追溯记录。列人物卡与分镜版本、G2 实际全文或其受控文件、提交前输入框或请求体里解码后的正文、对应摘要和回执号。逐字比较，包括末句、台词、动作顺序和图片标签。只能取到输入框时只报输入框已核。回执未回显正文就标服务端正文未核，不能用送审稿填空。发现截尾、换图或改词，先停该次提交并列出差异。记录留在获准的项目内，不抄入长期记忆，不保存凭证。
 3. 记录 `task_id, project_id, type, prompt_sha256, prompt_meta, params, refs, acceptance, authorization` 和原工程其余字段。回执按原格式保留 `receipt_id, status, executed, no_external_calls, artifacts, attempts, failures, metrics, job, safety, completed_at`。仅离线演练才可记 `executed=false, no_external_calls=true, artifacts=[]`。远程调用失败也记尝试。区分已发送、已接收、已执行和已验收。
+
+## 可选的离线比对
+
+有本地原件时用 [check_input.py](../scripts/check_input.py) 辅助手核。它不会调用平台或修改已存清单。以下文件名是占位示范，换成项目内真实路径。每个 `--ref` 按实际输入次序写槽位与文件。首帧有专用槽位时也写入，审看图不列。确实没有任何附件才用 `--no-refs`。`--seconds` 适用于整秒请求，其他规格手核。额外参数用 `--param` 逐项列出，不传入凭证、链接或私人标识。
+
+```text
+python -B -X utf8 scripts/check_input.py --record baseline.json --model MODEL --segment SEG-01 --seconds 8 --param aspect 9:16 --prompt approved.txt --ref '@Image1' lamp.png
+python -B -X utf8 scripts/check_input.py --check baseline.json --lock LOCK --model MODEL --segment SEG-01 --seconds 8 --param aspect 9:16 --prompt field.txt --ref '@Image1' selected/lamp.png
+```
+
+第一行在核准版旁建立清单，摘要单独留在审批记录。第二行用此前的摘要替换 LOCK，输入实取内容。示例适用 PowerShell 或常见 Unix shell。比对退出码 0 仅表示本地所列项相同，2 表示参数或核对失败。未列参数、图文真实对应关系、平台内部缩放与裁切、实际收件、授权和成片都要另核。既有工程继续用自己的调度与校验器。
