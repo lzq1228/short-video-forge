@@ -1,39 +1,11 @@
-# 原始要求对账表模板（ledger/requirements-matrix.json）
+# 从原话到证据
 
-> 复制为 `projects/<id>/ledger/requirements-matrix.json`。`source_quote` 必须逐字粘贴用户原始要求，不能只写摘要。任何 must 项被删/改都要有用户原话批准，否则 `validate.py` / `dispatch-ready` 失败。
+按有效原文顺序拆成多行，保留原句、来源位置及版本。必须项逐条覆盖，二选一记选定项和依据。上一版被明确撤销的项另记变更。先查原文有没有漏登记，再查每项在实际段落中的落点。
 
-```json
-{
-  "schema_version": 1,
-  "project_id": "<project-id>",
-  "source_quote": "<用户原始要求逐字原文>",
-  "requirements": [
-    {
-      "id": "R1",
-      "quote": "<原文中的一条要求，逐字>",
-      "must": true,
-      "status": "covered",
-      "mapped_to": ["first_frame.subject", "video.SEG-01.subject_anchor", "shot:SH-01"],
-      "evidence": "<落点证据：哪段/哪镜/哪个资产卡>",
-      "beauty_anchor": "<若本项含美女/帅气/颜值/漂亮，必填；否则删除此字段>"
-    },
-    {
-      "id": "R2",
-      "quote": "<另一条要求>",
-      "must": true,
-      "status": "approved_changed",
-      "mapped_to": ["..."],
-      "evidence": "...",
-      "approved_by": "用户",
-      "approval_quote": "<用户批准改动/删除的原话>",
-      "approved_at": "2026-12-22T19:20:00+08:00"
-    }
-  ]
-}
-```
+|ID 与原文|必须或备选|全片时间、段和镜|实际提示词逐字摘句或资产位置|计划状态|成片证据或缺口|
+|---|---|---|---|---|---|
+|R4 父亲没有接，先把钥匙推回去|必须|5.6 至 8.0，SH-02 到 SH-03|左手食指按住钥匙环的外沿 → 朝小满掌心推回两厘米|文本覆盖|未看片，须核钥匙始终在女儿右手|
 
-## 核验
+旧工程 `ledger/requirements-matrix.json` 继续使用其 `schema_version, project_id, source_quote, requirements`。每项保留 `id, quote, must, status, mapped_to, evidence`，只有实际映射并人工复核后才可写 covered。脚本的 rules 是文本检查用的子集。精确文字后期合成时明确分层去处，只有底片就不能写成片通过。否定项核实际相反事件是否发生。另查多段累计时长、重复次数与先后。
 
-- `validate_project`：`discipline_version>=2` 必填；`source_quote` 含「美女/帅气/好看/颜值/漂亮」时，必须有含该词的 `must` 项并带 `beauty_anchor`。
-- 任何 `must` 项 `status` 非 `covered` 且无用户批准 → `REJECTED_REQUIREMENT_DROPPED`。
-- `task_io.py dispatch-ready` 要求任务单的 `requirements_matrix_sha256` 与本文件原文一致。
+原工程版本 2 及以上和所有真实派单必须提供矩阵。`approved_changed` 或 `dropped` 需核实 `approved_by`、`approval_quote`、`approved_at`，保留原句和原因。涉及外形的原话按项目设为 must，保留 `beauty_anchor`。原工程豁免、权限、校验与返回码照旧。

@@ -1,27 +1,9 @@
-# 秒级分镜模板（`ledger/storyboard.json`）
+# 分镜转正文工作页
 
-```json
-{
-  "schema_version": 1, "project_id": "<id>", "version": 1,
-  "route": "micro-material-transition | culture-tourism | comic-drama | generic-brand-product",
-  "primary_type": "A 微距动画 / 材质转场片",
-  "total_duration_s": 28.0, "fps": 24, "aspect_ratio": "16:9（提案）",
-  "segment_plan": [{"segment": "SEG-01", "start": 0.0, "end": 28.0, "reason": "≤30s 不拆段"}],
-  "material_chain": [
-    {"step": "靠近", "shot": "SH-01", "old_material": "", "new_material": "", "touch": "",
-     "overlap_state": "", "next_action": "", "frame": "KF-01"},
-    {"step": "触发", "shot": "SH-02", "old_material": "", "new_material": "", "touch": "",
-     "overlap_state": "", "next_action": "", "frame": ""},
-    {"step": "过半", "shot": "SH-03", "old_material": "", "new_material": "", "touch": "",
-     "overlap_state": "", "next_action": "", "frame": "KF-02"},
-    {"step": "接走", "shot": "SH-04", "old_material": "", "new_material": "", "touch": "",
-     "overlap_state": "", "next_action": "", "frame": "KF-03"}
-  ],
-  "shots": [
-    {"id": "SH-01", "start": 0.0, "end": 3.0, "label": "钩子",
-     "start_state": "", "action": "", "camera_focus": "", "end_state": "", "sound": "",
-     "vo_line": "", "transition_out": "same_scene_continue", "nail_frame": "KF-01"}
-  ]
-}
-```
-检查：`next.start==prev.end`；`sum=duration`；每镜五件套非空；四步链齐全；KF 存在于 `assets.json` 的 STORYBOARD 卡。
+每镜一行。另存片段全片起点、参考顺序、声音路线和最后落幅。表中的完整动作句直接进正文。示例为单条 12 秒请求中的第三镜。
+
+|镜号与段内时间|起态|触发|动作过程|机位、焦点|末态|同步声音和对白|要求|
+|---|---|---|---|---|---|---|---|
+|SH-03，6.0–8.0|父亲左手食指搭在钥匙环外沿，小满右掌托着钥匙，红线垂在掌外|小满的右腕仍往前送，父亲没有张开手掌去接|6.2 秒父亲左手食指顺势把钥匙朝小满掌心推回两厘米，红线擦过她的小指，7.5 秒父亲抬指退回，钥匙平放在她手里|切手部特写，蓝袖从左、灰袖从右入画，焦点随红线向画左走，食指离开后才抬到父亲的下巴|钥匙已退到小满右掌中央，父亲左手离开，嘴唇尚未张开|红线擦过掌心，父亲吸了口气，还没说话|R4|
+
+下一镜从上一行末态开始。跳时、道具换手或突变须有依据。对照[完整版本](../../examples/key-12s.json)查台词和后果。

@@ -1,0 +1,4 @@
+# Preserve the approved UTF-8 bytes across Git clients, including Windows.
+* text=auto eol=lf
+examples/*.json -text
+examples/*.txt -text
