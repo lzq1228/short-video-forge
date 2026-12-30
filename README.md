@@ -4,7 +4,7 @@
 
 **先看一场 12 秒的戏。** 女儿要还钥匙，父亲碰了钥匙环，却没有接。若把这一幕缩写成“父亲把钥匙还给她”，一个动词就改了剧情。看[原话和四镜对照](examples/key-review.md)，再读[交给视频模型的一整条提示词](examples/key-12s.txt)。四个镜头共用一次请求，父亲说完，女儿才合掌。
 
-**做商品片时**，从[广告创意](references/19-commercial-film.md)看折叠灯的三个方案，再决定[哪些资产值得补](references/16-visual-asset-planning.md)。拍走位先看[跨镜是否退回原地](references/13-spatial-blocking.md)。移交生成前可以[离线核对最终输入](references/08-executor-interface.md)。这些分支按需使用，已有 1.2.1 的分镜源和全文可以继续用。
+**做商品片时**，可以先试[《两声轻响》8 秒走位练习](examples/wheels-review.md)，看两排箱轮怎样过线、声点怎样随分镜一起改。从[广告创意](references/19-commercial-film.md)看折叠灯的三个方案，再决定[哪些资产值得补](references/16-visual-asset-planning.md)。拍走位先看[跨镜是否退回原地](references/13-spatial-blocking.md)。移交生成前可以[离线核对最终输入](references/08-executor-interface.md)。这些分支按需使用，已有 1.2.1 的分镜源和全文可以继续用。
 
 ## 给新 AI 的第一条消息
 
