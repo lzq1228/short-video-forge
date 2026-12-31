@@ -41,14 +41,21 @@ def compare(frozen, lock, actual):
     require(sha256(frozen).hexdigest() == lock, '基准清单与留存摘要不符')
     expected = json.loads(frozen.decode('utf-8-sig'))
     require(isinstance(expected, dict) and expected.keys() == actual.keys(), '基准清单字段不全或不兼容')
-    changes = [k for k in actual if k != 'refs' and expected[k] != actual[k]]
+    changes = [k for k in actual if k not in ('refs', 'params') and expected[k] != actual[k]]
+    require(isinstance(expected['params'], dict), '基准参数无效')
+    for key in sorted(expected['params'].keys() | actual['params'].keys()):
+        if expected['params'].get(key) != actual['params'].get(key):
+            changes.append(f'参数 {key}')
     before, after = expected['refs'], actual['refs']
     require(isinstance(before, list), '基准附件列表无效')
     if len(before) != len(after):
         changes.append(f'附件数量 {len(before)} → {len(after)}')
     for i, (left, right) in enumerate(zip(before, after), 1):
         if left != right:
-            changes.append(f'第{i}项附件的标签、顺序、文件名或内容')
+            require(isinstance(left, dict), '基准附件无效')
+            diff = [label for field, label in [('slot','槽位'), ('name','文件名'), ('sha256','内容')]
+                    if left.get(field) != right.get(field)]
+            changes.append(f'第{i}项附件' + ('与'.join(diff) or '字段'))
     require(not changes, '输入不符，核对 ' + '、'.join(changes))
 
 

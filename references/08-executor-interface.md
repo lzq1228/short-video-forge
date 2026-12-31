@@ -16,19 +16,44 @@
 
 先按 [15](15-prompt-density.md) 校正文。提交前由实际执行者从输入框、待发请求或已选文件列表独立取回内容，对照下列三项。交接时若换人、换入口或重试，先核前次任务状态、版本、权限与剩余额度，再比新输入。执行端无法回读时说明证据到哪一步，按原项目决定能否继续，不用同一份文件自比。
 
+遇到长度提示先分清字符、UTF-8 字节或其他单位。只按入口明确的单位核算，项目字符上限另核。单位不明时先核规格或已有报错，不试投、不自行缩写。
+
 ## 提交前后各留一份依据
 
 1. 沿用项目的 `tasks/`、`receipts/` 和原有 schema。生成前向用户报实际使用的技能、版本、原片秒数、分段或备选版本、变速和声音处理。指认表按名字绑定完整文件名、顺序和用途。首帧审看记录与实际输入按 [12](12-face-consistency.md) 分开。原工程 `first_frame_asset_id`、`first_frame_approved`、`gate_refs` 和原有例外字段照实核对，不能因未上传首帧就虚报免审。原系统若允许首帧豁免，仍查 `skip_first_frame_approved_by`、`skip_first_frame_quote`、`skip_first_frame_at` 的用户原件与范围。
 2. 对同一镜保留最小可追溯记录。列人物卡与分镜版本、G2 实际全文或其受控文件、提交前输入框或请求体里解码后的正文、对应摘要和回执号。逐字比较，包括末句、台词、动作顺序和图片标签。只能取到输入框时只报输入框已核。回执未回显正文就标服务端正文未核，不能用送审稿填空。发现截尾、换图或改词，先停该次提交并列出差异。记录留在获准的项目内，不抄入长期记忆，不保存凭证。
 3. 记录 `task_id, project_id, type, prompt_sha256, prompt_meta, params, refs, acceptance, authorization` 和原工程其余字段。回执按原格式保留 `receipt_id, status, executed, no_external_calls, artifacts, attempts, failures, metrics, job, safety, completed_at`。仅离线演练才可记 `executed=false, no_external_calls=true, artifacts=[]`。远程调用失败也记尝试。区分已发送、已接收、已执行和已验收。
 
-## 可选的离线比对
+## 清单与独立回读
 
 有本地原件时用 [check_input.py](../scripts/check_input.py) 辅助手核。它不会调用平台或修改已存清单。以下文件名是占位示范，换成项目内真实路径。每个 `--ref` 按实际输入次序写槽位与文件。首帧有专用槽位时也写入，审看图不列。确实没有任何附件才用 `--no-refs`。`--seconds` 适用于整秒请求，其他规格手核。额外参数用 `--param` 逐项列出，不传入凭证、链接或私人标识。
 
 ```text
-python -B -X utf8 scripts/check_input.py --record baseline.json --model MODEL --segment SEG-01 --seconds 8 --param aspect 9:16 --prompt approved.txt --ref '@Image1' lamp.png
-python -B -X utf8 scripts/check_input.py --check baseline.json --lock LOCK --model MODEL --segment SEG-01 --seconds 8 --param aspect 9:16 --prompt field.txt --ref '@Image1' selected/lamp.png
+python -B -X utf8 scripts/check_input.py --record baseline.json --model MODEL --segment SEG-01 --seconds 8 --param aspect 9:16 --param fps 24 --prompt approved.txt --ref '@Image1' lamp.png
+python -B -X utf8 scripts/check_input.py --check baseline.json --lock LOCK --model MODEL --segment SEG-01 --seconds 8 --param aspect 9:16 --param fps 24 --prompt field.txt --ref '@Image1' selected/lamp.png
 ```
 
 第一行在核准版旁建立清单，摘要单独留在审批记录。第二行用此前的摘要替换 LOCK，输入实取内容。示例适用 PowerShell 或常见 Unix shell。比对退出码 0 仅表示本地所列项相同，2 表示参数或核对失败。未列参数、图文真实对应关系、平台内部缩放与裁切、实际收件、授权和成片都要另核。既有工程继续用自己的调度与校验器。
+
+## 核对待发请求
+
+实际入口能读出最后一步时，优先核该步。保留上一节独立建档的清单和摘要，再取 G2 留存正文的 SHA256。两份摘要从已审记录读取，不能拿新输入重建基准。每个版本包括画幅、帧率、时长、参考位及其他实际参数。核准时把参考位逐一对应到资产原件和批准用途，人工核对构图、景别与场景。脚本只识别文件与参数变化，无法判断一张照片拍的是哪里。
+
+下面展示执行端脱敏导出的字段格式，内容仅作示例。按实际提交顺序排列 refs，包含首帧等专用槽位，无图用空数组。生成参数用字符串，秒数为整数。不要附账号凭证。path 为相对导出目录的文件路径，文件名与原件一致。若入口只有平台附件 ID，先查清 ID 绑定的真实文件，不能用预期文件代替。
+
+```json
+{
+  "model": "MODEL", "segment": "SEG-01", "seconds": 8,
+  "params": {"aspect": "9:16", "fps": "24"},
+  "prompt": "此处应由输入端导出完整正文",
+  "refs": [{"slot": "@Image1", "path": "selected/lamp.png"}]
+}
+```
+
+```sh
+python -B -X utf8 scripts/guard_request.py --baseline baseline.json --lock LOCK --prompt-lock PROMPT --pending pending.json --max-chars 4000
+```
+
+示例的 4000 是项目字符限制。若另有已核的字节上限，再传 `--max-bytes`。退出 2 或其他异常都停止该次提交，列出差异，回到实际输入修正。退出 0 只说明本次导出与留存版本一致。输入有任何变动或重试，重新取数。不能导出的界面按原有手核流程，核到哪一步写到哪一步。项目要求自动校验时不得以手核替代。
+
+**已获准的可编程入口**可在最终发送前导入 [guard_request.py](../scripts/guard_request.py)。从实际调用参数构建 `Request`，按序传入 `Attachment(slot, name, data)`，其中 `data` 是将要上传的原始 bytes。调用 `checked = verify(request, frozen, lock, prompt_lock, max_chars=limit)`，`frozen` 为已审清单的原始字节。异常时停止，不回退到未核请求。原适配器仅消费 `checked` 中的不可变文本、参数及附件字节，不再按路径重读或改写。原授权和收件核对仍然有效。脚本不会安装平台钩子或接管其他入口。

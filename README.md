@@ -1,4 +1,4 @@
-# 短片工坊 · Short Video Forge 1.3.0
+# 短片工坊 · Short Video Forge 1.3.1
 
 把剧本、角色卡和分镜写成可以逐段复制的视频提示词。你可以只带一个想法来，也可以带着上一位助手写到一半的项目继续做。支持真人短剧、漫剧、微距、文旅、产品和口播，另有手势舞动作练习。
 
@@ -34,11 +34,14 @@
 ```sh
 python -B -X utf8 scripts/test_assemble.py
 python -B -X utf8 scripts/test_check_input.py
+python -B -X utf8 scripts/test_guard_request.py
 python -B -X utf8 scripts/assemble.py examples/key-12s.json
 python -B -X utf8 scripts/assemble.py examples/key-12s.json --segment SEG-01 --lock 9952d1ed28252f595767820afd073938f9da1531ef9a94f83b959f12ad101f34 --prompt-lock 05f8dbe48a1244647f689cb4520f3f74372153df6f28b2f2c7b155597f84c6fb --check examples/key-12s.txt
 ```
 
 期望看到测试通过，主例只有 `SEG-01`，12.0 秒、4 镜、1476 个字符，最后一条命令确认全文逐字节一致。去掉 `--check examples/key-12s.txt` 可输出纯正文。上面的两个摘要仅对应这份演练。新项目用自己审定时保存的摘要。旧版 `key.json` 和两份 `SEG-*.txt` 只测跨段接缝。
+
+如果执行端能导出最后一步请求，按[待发核验](references/08-executor-interface.md)检查解码后的提示词、参数和附件内容。`guard_request.py` 不会发起生成。只有执行程序确实在提交前调用并采用核过的数据，才能在该入口拦下错误请求。
 
 再让新助手按需做几项练习，检查它能否把方法用到别处。
 
